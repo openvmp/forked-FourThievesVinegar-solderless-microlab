@@ -363,6 +363,9 @@ parts:
     type: step
     fileFrom: url
     fileUrl: {{ url }}/pumps-box/peristaltic-pump.step
+    ports:
+      # 5 mm into the upper tube stub, pointing out along it.
+      syringe: [[-56.4, -1.5, -22.9], [0, 1, 0], -128.1]
     implements:        
       "//pub/std/metric/m:m3-thru":
         upper-left-back: [[-26.75, 20.5, 18.75], [1, 0, 0], 90]
@@ -691,6 +694,19 @@ parts:
       dongle: [[{{ xyz(usb_lower) }}], [0, 0, 1], 0]
     {% endif %}
   {% endfor %}
+  syringe:
+    # TODO: add a purchase definition (RU-SYR)
+    desc: 20 mL luer-slip syringe with an eccentric tip (approximation, see script)
+    type: cadquery
+    path: parts/syringe.py
+    manufacturable: false
+    parameters:
+      fill_ml:
+        type: float
+        desc: Liquid in the barrel, mL; sets where the plunger sits
+        default: 20.0
+    ports:
+      tip: [[0, 0, 0], [-0.71, -0.71, 0], 180]
   thermistor-probe:
     # TODO: add a purchase definition (RU-TMP)
     desc: DS18B20 thermistor probe sleeve (approximation, see script)
