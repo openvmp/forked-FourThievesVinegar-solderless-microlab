@@ -13,6 +13,13 @@ links:
       toInstance: {{ pump }}-upper-left
       name: box
 
+  - part: syringe
+    name: {{ pump }}-syringe
+    connectPorts:
+      with: tip
+      name: {{ pump }}
+      to: syringe
+
   # TODO: add nuts here (now - only screws)
   {% for corner in ['lower-left-front', 'upper-left-front', 'upper-right-front', 'lower-right-front'] %}
   - part: //pub/std/metric/cqwarehouse:fastener/raisedcountersunkovalhead-iso7047
