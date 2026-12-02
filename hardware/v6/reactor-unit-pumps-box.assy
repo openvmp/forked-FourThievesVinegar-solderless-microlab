@@ -5,6 +5,7 @@ links:
   # TODO: attaching female barrel plug connectors to box
   
   # Attaching peristaltic pumps to box
+  {% set fill_ml = {'pump-x': 0.0, 'pump-y': 10.0, 'pump-z': 10.0} %}
   {% for pump in ['pump-x', 'pump-y', 'pump-z'] %}
   - part: peristaltic-pump
     name: {{ pump }}
@@ -15,6 +16,8 @@ links:
 
   - part: syringe
     name: {{ pump }}-syringe
+    params:
+      fill_ml: {{ fill_ml[pump] }}
     connectPorts:
       with: tip
       name: {{ pump }}
