@@ -10,14 +10,14 @@ to the parts it has to fit:
   which leaves about 1 mm to the band's thread ridges.
 - Thread: right-hand, 3.5 mm pitch like the band's, 1.7 turns, ridges out to
   r 31.45 (the band's reach in to r 31.55). It sits halfway between the band's
-  ridges for the placement in reactor-unit-reactor-core.assy: there the band's
-  ridge crosses this frame's +X axis at z 82.125 (measured on an export), so
-  this one crosses it at 82.125 - 3.5 / 2 - 2 x 3.5 = 73.375. If the band or
-  either part's port changes, measure again and update thread_start.
+  ridges for the placement in reactor-unit-reactor-core.assy: on an export of
+  that assembly, the band's ridges cross its +X axis at z 5.1, 8.6 and 12.1,
+  and this thread's at 6.85 and 10.35. If the band or either part's port
+  changes, measure again and shift thread_start by the difference.
 - Opening 55 mm: clears the stir paddle (48 mm across), the thermistor probe
   and the reagent tubes.
 - Body 64 mm: passes the outer jar's 74 mm neck. Shoulder and neck sit below
-  the band's lower edge (21.8 mm under the rim).
+  the band's lower edge (11.9 mm under the rim).
 - Wall 1.5 mm, as before; real glass is thicker. Shoulder shape is guessed.
 
 Frame: base at z = 0, rim at z = 81, axis along +Z.
@@ -41,7 +41,7 @@ finish_radius = 30.5
 opening_radius = 27.5
 thread_pitch = 3.5
 thread_turns = 1.7
-thread_start = 73.375
+thread_start = 73.775
 thread_profile_radius = 0.95
 
 

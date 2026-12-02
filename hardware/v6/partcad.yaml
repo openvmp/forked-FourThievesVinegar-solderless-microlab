@@ -482,7 +482,8 @@ parts:
     type: cadquery
     path: parts/mason-jar-32oz-wide-mouth.py
     implements:
-      "m74-jar-threaded-top": [[0, 0, 170], [1, 0, 0], 0]
+      "m74-jar-threaded-top":
+        top: [[0, 0, 170], [1, 0, 0], 0]
       # TODO: most probably this should be a new "shimmed" interface
       # together with 2 flanges
       "m80-shaft":
@@ -496,7 +497,8 @@ parts:
       # TODO: a different interface most probably
       "m74-opening":
         lid-place: [[0, 0, 2], [1, 0, 0], 180]
-      "m74-jar-threaded-lid": [[0, 0, 5], [1, 0, 0], 180]
+      "m74-jar-threaded-lid":
+        jar-lid: [[0, 0, 0], [1, 0, 0], 0]
   reactor-core-inner-jar:
     desc: Smaller/inner jar of Reactor core
     type: cadquery
@@ -511,8 +513,9 @@ parts:
     implements:
       # TODO: a different interface most probably
       "m60-opening":
-        lid-place: [[0, 0, -4], [1, 0, 0], 180]
-      "m60-jar-threaded-lid": [[0, 0, 5], [1, 0, 0], 0]
+        lid-place: [[0, 0, 1], [1, 0, 0], 180]
+      "m60-jar-threaded-lid":
+        jar-lid: [[0, 0, 2], [1, 0, 0], 0]
   reactor-core-stir-rod-mount:
     desc: Mount for stirring rod
     type: step
@@ -782,7 +785,7 @@ assemblies:
     path: reactor-unit-reactor-core.assy
     implements:
       "m80-shaft":
-        stand-neck: [[0, 0, -35.2], [1, 0, 0], 0]
+        stand-neck: [[0, 0, -30.2], [1, 0, 0], 0]
   reactor-unit:
     type: assy
     path: reactor-unit.assy

@@ -78,8 +78,10 @@ links:
 
   - part: reactor-core-inner-jar
     name: inner-jar
-    connect:
+    connectPorts:
+      with: top-jar-top-threaded-shaft-m60
       name: inner-jar-band
+      to: jar-lid-jar-lid-m60-threaded
 
   - part: reactor-core-outer-jar-band
     name: outer-jar-band
@@ -90,8 +92,10 @@ links:
 
   - part: reactor-core-outer-jar
     name: outer-jar
-    connect:
+    connectPorts:
+      with: top-jar-top-threaded-shaft-m74
       name: outer-jar-band
+      to: jar-lid-jar-lid-m74-threaded
 
   - part: stand-jar-flange
     name: lower-jar-flange
