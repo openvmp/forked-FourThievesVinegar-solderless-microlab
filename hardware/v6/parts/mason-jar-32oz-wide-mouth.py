@@ -2,11 +2,11 @@ import cadquery as cq
 
 # Parameters for the Mason jar with a realistic shape
 jar_diameter_top = 80.0  # mm, outer diameter at top
-jar_diameter_middle = 86.0  # mm, slightly wider at the base
+jar_diameter_middle = 92.0  # mm, the body; a real 32 oz wide-mouth jar is about 90-100 mm (guessed, not measured)
 jar_diameter_bottom = 80.0 
 jar_height = 165.0  # mm, total height
 jar_thread_height = 155.0
-jar_middle_height = 130.0
+jar_middle_height = 120.0  # the shoulder starts here, so the neck still passes the stand's flanges (r 41.5) and C-part (r 42)
 jar_bottom_height = 20.0
 jar_wall_thickness = 3.0  # mm
 lid_thread_diameter = 86.0  # mm, outer thread diameter

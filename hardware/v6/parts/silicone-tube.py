@@ -37,11 +37,12 @@ def sweep(edge, outer, inner):
     profile = cq.Workplane(plane).circle(outer / 2)
     if inner > 0:
         profile = profile.circle(inner / 2)
-    return (
-        profile
-        .sweep(cq.Workplane(obj=cq.Wire.assembleEdges([edge])))
-        .val()
-    )
+    solid = profile.sweep(cq.Workplane(obj=cq.Wire.assembleEdges([edge]))).val()
+    # OCC can return an empty solid for some splines (seen with three collinear
+    # points in a row); fail rather than build a tube with a piece missing.
+    if solid.Volume() < 1.0:
+        raise ValueError("the sweep along the route came out empty; move its points")
+    return solid
 
 
 def straight(p0, p1, sleeve, sleeve_at_start):
