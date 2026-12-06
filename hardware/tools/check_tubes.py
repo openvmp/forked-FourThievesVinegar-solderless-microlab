@@ -50,7 +50,6 @@ import check_overlaps  # noqa: E402
 
 V6 = Path(__file__).resolve().parents[1] / "v6"
 SCRIPT = V6 / "parts" / "silicone-tube.py"
-SLEEVE_BORE = 6.4
 MIN_VOLUME = check_overlaps.DEFAULT_MIN_VOLUME
 
 
@@ -74,7 +73,7 @@ def read_routes():
         values = {key: spec["default"] for key, spec in part["parameters"].items()}
         routes[name] = dict(
             tube_od=float(values["tube_od"]), tube_id=float(values["tube_id"]), points=str(values["points"]),
-            start_sleeve=float(values["start_sleeve"]), end_sleeve=float(values["end_sleeve"]),
+            start_fit=str(values["start_fit"]), end_fit=str(values["end_fit"]),
         )
     return routes
 
@@ -110,9 +109,13 @@ def tightest_bend(spline):
 
 
 def outer_radius(params):
+    """The tube's widest outer radius: where it is stretched over a fitting."""
+    r0, area = params["tube_id"] / 2, (params["tube_od"] / 2) ** 2 - (params["tube_id"] / 2) ** 2
     radius = params["tube_od"] / 2
-    if params["start_sleeve"] or params["end_sleeve"]:
-        radius += (SLEEVE_BORE - params["tube_id"]) / 2
+    for fit in (params["start_fit"], params["end_fit"]):
+        for pair in filter(str.strip, fit.split(";")):
+            bore = max(r0, float(pair.split(",")[1]))
+            radius = max(radius, (bore * bore + area) ** 0.5)
     return radius
 
 
