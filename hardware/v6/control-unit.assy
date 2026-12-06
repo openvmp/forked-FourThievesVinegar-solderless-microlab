@@ -95,6 +95,21 @@ links:
       with: wall
       name: box
       to: connector-{{ pins }}
+  {% for side in ['left', 'right'] %}
+  - part: //pub/std/metric/cqwarehouse:fastener/raisedcheesehead-iso7045
+    params:
+      size: M3-0.5
+      length: 16
+    connect:
+      toInstance: outer-{{ side }}
+      name: connector-{{ pins }}
+  - part: //pub/std/metric/cqwarehouse:fastener/hexnut-iso4032
+    params:
+      size: M3-0.5
+    connect:
+      toInstance: inner-{{ side }}
+      name: connector-{{ pins }}
+  {% endfor %}
 {% endfor %}
 
 {% for port in ['usb-upper', 'usb-lower'] %}
@@ -112,6 +127,12 @@ links:
       with: wall
       name: box
       to: barrel-jack
+
+  - part: barrel-jack-nut
+    connectPorts:
+      with: jack
+      name: barrel-jack
+      to: nut
 
   - part: control-box-lid{{ profile_prefix }}
     name: lid
