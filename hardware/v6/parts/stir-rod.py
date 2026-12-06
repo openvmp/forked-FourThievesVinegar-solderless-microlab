@@ -7,8 +7,12 @@ easily in the 6oz mason jar". The real paddle (docs/media/reactor-unit/
 reactor-stirring-assembly-*.jpg) has curved, pitched blades on a long hub
 sleeve; here the blades are flat slots.
 
-- paddle_length: blade reach from the rod axis. 24 mm leaves about 4 mm to the
-  6 oz jar's 28.5 mm inside radius. The photos suggest a 45-50 mm span.
+- paddle_length: blade reach from the rod axis. 29 mm leaves 1.3 mm to the
+  6 oz jar's wall (r 30.5) but is wider than its mouth (r 27.5), so the manifold
+  goes in tilted 25 degrees or more, blades in the tilt's plane, and straightens
+  once the hub is about 22 mm above its place (simulated on this model; 20
+  degrees leaves 0.5 mm, less hits the neck). The photos suggest a 45-50 mm span,
+  so this is longer than the real paddle may be.
 - shaft_length: the builder cuts the shaft to fit (docs/assembly-reactor-unit.md),
   so it has no fixed value. 145 mm hangs the hub about 15 mm above the jar's
   inside bottom.
@@ -25,7 +29,7 @@ shaft_diameter = 6.0
 shaft_length = 145.0
 paddle_hub_diameter = 16.0
 paddle_hub_length = 18.0
-paddle_length = 24.0
+paddle_length = 29.0
 paddle_width = 12.0
 paddle_thickness = 3.0
 

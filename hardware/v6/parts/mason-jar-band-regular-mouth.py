@@ -59,6 +59,7 @@ flange = (
     .extrude(wall_thickness)
 )
 
-band = wall.union(flange).union(threads)
+# Flange down, so the reactor core (built from this band) has its jars below.
+band = wall.union(flange).union(threads).rotate((0, 0, 0), (1, 0, 0), 180)
 
 show_object(band)
