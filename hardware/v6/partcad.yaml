@@ -513,9 +513,9 @@ parts:
     implements:
       # TODO: a different interface most probably
       "m60-opening":
-        lid-place: [[0, 0, 1], [1, 0, 0], 180]
+        lid-place: [[0, 0, -1], [1, 0, 0], 0]
       "m60-jar-threaded-lid":
-        jar-lid: [[0, 0, 2], [1, 0, 0], 0]
+        jar-lid: [[0, 0, -2], [1, 0, 0], 180]
   reactor-core-stir-rod-mount:
     desc: Mount for stirring rod
     type: step
@@ -785,7 +785,7 @@ assemblies:
     path: reactor-unit-reactor-core.assy
     implements:
       "m80-shaft":
-        stand-neck: [[0, 0, -30.2], [1, 0, 0], 0]
+        stand-neck: [[0, 0, 30.2], [1, 0, 0], 180]
   reactor-unit:
     type: assy
     path: reactor-unit.assy
