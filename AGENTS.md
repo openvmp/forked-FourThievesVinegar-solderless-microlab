@@ -72,7 +72,7 @@ Other options:
 
 - Reactor core: the outer jar is upright, with its rim against the manifold lid's underside and its band resting on the upper neck flange. The two neck flanges clamp the stand's C-part (8 mm thick). The inner jar hangs from its band under the manifold core.
 - `parts/mason-jar-32oz-wide-mouth.py` is shared by the reactor core's outer jar and the cooling and heating units' jars (`TC-JAR` is 32 oz).
-- Stir paddle: it must not touch the inner jar's bottom or sides (`docs/assembly-reactor-unit.md`). Its `paddle_length` and `shaft_length` are part parameters; the builder cuts the real shaft to fit.
+- Stir paddle: it must not touch the inner jar's bottom or sides (`docs/assembly-reactor-unit.md`). Its `paddle_length` and `shaft_length` are part parameters; the builder cuts the real shaft to fit. The 29 mm blades are wider than the jar's mouth (r 27.5): the manifold goes in tilted at least 25 degrees and straightens inside, as `parts/stir-rod.py` describes.
 
 ## Known issues
 

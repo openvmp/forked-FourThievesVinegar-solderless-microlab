@@ -559,7 +559,7 @@ parts:
       paddle_length:
         type: float
         desc: Blade reach from the rod axis, mm
-        default: 26.0
+        default: 29.0
       shaft_length:
         type: float
         desc: Shaft length below the coupler, cut to fit at assembly, mm
