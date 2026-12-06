@@ -2,7 +2,14 @@ links:
   - part: pumps-box
     name: box
 
-  # TODO: attaching female barrel plug connectors to box
+{% for jack in ['stir-jack', 'accessory-jack'] %}
+  - part: barrel-jack
+    name: {{ jack }}
+    connectPorts:
+      with: wall
+      name: box
+      to: {{ jack }}
+{% endfor %}
   
   # Attaching peristaltic pumps to box
   {% set fill_ml = {'pump-x': 0.0, 'pump-y': 10.0, 'pump-z': 10.0} %}
@@ -53,8 +60,7 @@ links:
         turnZ: 90
       name: box
 
-  # TODO: attach connectors to lid;
-  # In fact lid should be a separate assembly
+  # TODO: the lid should be a separate assembly
   
   # Attaching lid to box
   - part: pumps-box-lid
@@ -67,6 +73,15 @@ links:
         turnZ: 90      
       name: box
   
+{% for pins in [8, 12] %}
+  - part: panel-connector-{{ pins }}
+    name: connector-{{ pins }}
+    connectPorts:
+      with: wall
+      name: lid
+      to: connector-{{ pins }}
+{% endfor %}
+
   {% for corner in ['lower-left', 'upper-left', 'upper-right', 'lower-right'] %}
   - part: //pub/std/metric/cqwarehouse:fastener/{{ param_screw_type }}
     params:

@@ -342,6 +342,10 @@ parts:
       "//pub/std/metric/m:m24-thru":
         heat-pump-opening: [[4, 19, 64], [0, 1, 0], 90]
         cool-pump-opening: [[184, 19, 64], [0, 1, 0], -90]        
+    ports:
+      # Barrel jack holes in the front wall; the upper one is the stir motor's.
+      stir-jack: [[174, 4, 94], [0.71, -0.71, 0], 180]
+      accessory-jack: [[174, 4, 34], [0.71, -0.71, 0], 180]
   pumps-box-lid:
     desc: Lid for pumps box
     type: step
@@ -358,6 +362,9 @@ parts:
         # upper-right-front: [[183, 0, 183], [1, 0, 0], -90]
         # lower-left-front: [[5, 0, 5], [1, 0, 0], -90]
         # lower-right-front: [[183, 0, 5], [1, 0, 0], -90]
+    ports:
+      connector-8: [[53.25, 0, 87.75], [-0.71, -0.71, 0], 180]
+      connector-12: [[132.5, 0, 87.75], [-0.71, -0.71, 0], 180]
   peristaltic-pump:
     desc: Peristaltic pump (model Intllab DP-520-48S)
     type: step
