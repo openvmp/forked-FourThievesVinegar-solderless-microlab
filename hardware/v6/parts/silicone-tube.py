@@ -7,9 +7,12 @@ frame, and has to be redrawn when a unit moves.
 - points: "x,y,z; x,y,z; ..." in mm. The first and the last segment are
   straight (a tube pushed on a nozzle or hanging in a jar); a spline through
   the points in between joins them.
-- start_sleeve, end_sleeve: length over which the tube is stretched onto
-  something wider than its bore, such as the 6.35 mm copper tube.
-  sleeve_id is the stretched bore; the wall keeps its thickness.
+- start_fit, end_fit: the fitting the tube is pushed onto at that end, as
+  "s,r; s,r; ..." pairs: the fitting's radius r at s mm from the tube's end,
+  inwards. Empty for none. Over the fitting the bore follows r (never
+  narrower than the tube's own) and the wall thins so that its cross-section
+  keeps its area, as stretched silicone does; past it the bore tapers back
+  over taper mm.
 - tube_id 0 gives a solid cable.
 """
 
@@ -22,9 +25,9 @@ if "show_object" not in globals():
 tube_od = 7.0
 tube_id = 5.0
 points = "0,0,0; 0,0,20; 30,0,60; 60,0,20; 60,0,0"
-start_sleeve = 0.0
-end_sleeve = 0.0
-sleeve_id = 6.4
+start_fit = ""
+end_fit = ""
+taper = 3.0
 
 route = [cq.Vector(*[float(v) for v in p.split(",")]) for p in points.split(";") if p.strip()]
 
@@ -45,29 +48,50 @@ def sweep(edge, outer, inner):
     return solid
 
 
-def straight(p0, p1, sleeve, sleeve_at_start):
-    """A straight end, with its outer `sleeve` mm stretched."""
-    direction = (p1 - p0).normalized()
-    length = (p1 - p0).Length
-    sleeve = min(sleeve, length)
-    split = p0 + direction * sleeve if sleeve_at_start else p1 - direction * sleeve
-    wide = (sleeve_id + tube_od - tube_id, sleeve_id)
-    plain = (tube_od, tube_id)
+def fit_profile(fit):
+    """[(s, bore radius, outer radius)] from the tube's end inwards, or []."""
+    pairs = [[float(v) for v in p.split(",")] for p in fit.split(";") if p.strip()]
+    if not pairs:
+        return []
+    r0, area = tube_id / 2, (tube_od / 2) ** 2 - (tube_id / 2) ** 2
+    rows = [(s, max(r0, r)) for s, r in pairs]
+    s_end, r_end = rows[-1]
+    for i in range(1, 9):  # smoothstep back to the tube's own bore
+        k = i / 8
+        rows.append((s_end + taper * k, r_end + (r0 - r_end) * (3 * k * k - 2 * k * k * k)))
+    return [(s, r, (r * r + area) ** 0.5) for s, r in rows]
+
+
+def fitted_end(end, inward, profile):
+    """The tube's end over a fitting: the profile revolved about the tube's axis."""
+    outline = [(r, s) for s, r, _ in profile] + [(ro, s) for s, _, ro in reversed(profile)]
+    solid = cq.Workplane("XZ").polyline(outline).close().revolve(360, (0, 0, 0), (0, 1, 0)).val()
+    side = cq.Vector(0, 0, 1) if abs(inward.z) < 0.9 else cq.Vector(1, 0, 0)
+    plane = cq.Plane(origin=end, xDir=inward.cross(side).normalized(), normal=inward)
+    return solid.transformShape(plane.rG)
+
+
+def straight(end, other, fit):
+    """A straight end of the tube, from its end to the next route point."""
+    inward = (other - end).normalized()
+    profile = fit_profile(fit)
     pieces = []
-    if sleeve > 0:
-        ends = (p0, split) if sleeve_at_start else (split, p1)
-        pieces.append(sweep(cq.Edge.makeLine(*ends), *wide))
-    if sleeve < length:
-        ends = (split, p1) if sleeve_at_start else (p0, split)
-        pieces.append(sweep(cq.Edge.makeLine(*ends), *plain))
+    plain_from = end
+    if profile:
+        length = profile[-1][0]
+        if length >= (other - end).Length:
+            raise ValueError("the fitting is longer than the tube's straight end")
+        pieces.append(fitted_end(end, inward, profile))
+        plain_from = end + inward * length
+    pieces.append(sweep(cq.Edge.makeLine(plain_from, other), tube_od, tube_id))
     return pieces
 
 
 start_dir = (route[1] - route[0]).normalized()
 end_dir = (route[-1] - route[-2]).normalized()
 
-pieces = straight(route[0], route[1], start_sleeve, True)
-pieces += straight(route[-2], route[-1], end_sleeve, False)
+pieces = straight(route[0], route[1], start_fit)
+pieces += straight(route[-1], route[-2], end_fit)
 if len(route) > 3:
     spline = cq.Edge.makeSpline(route[1:-1], tangents=[start_dir, end_dir], scale=False)
     pieces.append(sweep(spline, tube_od, tube_id))
