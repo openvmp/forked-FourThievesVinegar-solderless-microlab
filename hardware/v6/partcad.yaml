@@ -300,6 +300,12 @@ parts:
       hole_height:
         type: float
         default: {{ dz }}
+    implements:
+      "//pub/std/metric/m:m3-thru":
+      {% for side, sx in [['left', -1], ['right', 1]] %}
+        outer-{{ side }}: [[{{ sx * spacing / 2 }}, 6.5, {{ (dz - height / 2) | round(2) }}], [1, 0, 0], 90]
+        inner-{{ side }}: [[{{ sx * spacing / 2 }}, 0, {{ (dz - height / 2) | round(2) }}], [1, 0, 0], -90]
+      {% endfor %}
     ports:
       wall: [[0, 0, 0], [0, 0, 1], 0]
   {% endfor %}
@@ -319,6 +325,15 @@ parts:
     manufacturable: false
     ports:
       wall: [[0, 0, 0], [0, 0, 1], 0]
+      nut: [[0, 0, 0], [0, 0, 1], 0]
+  barrel-jack-nut:
+    # TODO: add a purchase definition (comes with CU-PLG)
+    desc: Hex nut of the panel-mount DC barrel jack (approximation, see script)
+    type: cadquery
+    path: parts/barrel-jack-nut.py
+    manufacturable: false
+    ports:
+      jack: [[0, 0, 0], [-0.71, -0.71, 0], 180]
 
   # -------- Reactor Unit --------
 
@@ -342,6 +357,10 @@ parts:
       "//pub/std/metric/m:m24-thru":
         heat-pump-opening: [[4, 19, 64], [0, 1, 0], 90]
         cool-pump-opening: [[184, 19, 64], [0, 1, 0], -90]        
+    ports:
+      # Barrel jack holes in the front wall; the upper one is the stir motor's.
+      stir-jack: [[174, 4, 94], [0.71, -0.71, 0], 180]
+      accessory-jack: [[174, 4, 34], [0.71, -0.71, 0], 180]
   pumps-box-lid:
     desc: Lid for pumps box
     type: step
@@ -358,6 +377,9 @@ parts:
         # upper-right-front: [[183, 0, 183], [1, 0, 0], -90]
         # lower-left-front: [[5, 0, 5], [1, 0, 0], -90]
         # lower-right-front: [[183, 0, 5], [1, 0, 0], -90]
+    ports:
+      connector-8: [[53.25, 0, 87.75], [-0.71, -0.71, 0], 180]
+      connector-12: [[132.5, 0, 87.75], [-0.71, -0.71, 0], 180]
   peristaltic-pump:
     desc: Peristaltic pump (model Intllab DP-520-48S)
     type: step

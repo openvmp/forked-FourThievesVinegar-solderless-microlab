@@ -2,7 +2,20 @@ links:
   - part: pumps-box
     name: box
 
-  # TODO: attaching female barrel plug connectors to box
+{% for jack in ['stir-jack', 'accessory-jack'] %}
+  - part: barrel-jack
+    name: {{ jack }}
+    connectPorts:
+      with: wall
+      name: box
+      to: {{ jack }}
+
+  - part: barrel-jack-nut
+    connectPorts:
+      with: jack
+      name: {{ jack }}
+      to: nut
+{% endfor %}
   
   # Attaching peristaltic pumps to box
   {% set fill_ml = {'pump-x': 0.0, 'pump-y': 10.0, 'pump-z': 10.0} %}
@@ -53,8 +66,7 @@ links:
         turnZ: 90
       name: box
 
-  # TODO: attach connectors to lid;
-  # In fact lid should be a separate assembly
+  # TODO: the lid should be a separate assembly
   
   # Attaching lid to box
   - part: pumps-box-lid
@@ -67,6 +79,30 @@ links:
         turnZ: 90      
       name: box
   
+{% for pins in [8, 12] %}
+  - part: panel-connector-{{ pins }}
+    name: connector-{{ pins }}
+    connectPorts:
+      with: wall
+      name: lid
+      to: connector-{{ pins }}
+  {% for side in ['left', 'right'] %}
+  - part: //pub/std/metric/cqwarehouse:fastener/raisedcheesehead-iso7045
+    params:
+      size: M3-0.5
+      length: 16
+    connect:
+      toInstance: outer-{{ side }}
+      name: connector-{{ pins }}
+  - part: //pub/std/metric/cqwarehouse:fastener/hexnut-iso4032
+    params:
+      size: M3-0.5
+    connect:
+      toInstance: inner-{{ side }}
+      name: connector-{{ pins }}
+  {% endfor %}
+{% endfor %}
+
   {% for corner in ['lower-left', 'upper-left', 'upper-right', 'lower-right'] %}
   - part: //pub/std/metric/cqwarehouse:fastener/{{ param_screw_type }}
     params:
