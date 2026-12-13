@@ -23,6 +23,9 @@ links:
     name: tube-reagent-pump-{{ pump }}
   {% endfor %}
 
+  - assembly: cable-8pin
+    name: cable-8pin
+
   - assembly: thermistor
     name: thermistor
     connect:
