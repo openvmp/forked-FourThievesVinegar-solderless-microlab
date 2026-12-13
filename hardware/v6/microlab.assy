@@ -26,6 +26,9 @@ links:
   - assembly: cable-8pin
     name: cable-8pin
 
+  - assembly: cable-12pin
+    name: cable-12pin
+
   - assembly: thermistor
     name: thermistor
     connect:
