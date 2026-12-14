@@ -27,6 +27,14 @@ docs:
 {% set usb_upper = [86.5, 188, 33] %}
 {% set usb_lower = [86.5, 188, 21] %}
 {% set dongle_length = 40.1 %}
+{# The 8- and 12-pin sockets' faces (flat control box), where the cables'
+   plugs sit; each route starts `fanout` beyond them, wire_z below. #}
+{% set conn8_cu = [31.3, 190.5, 28.3] %}
+{% set conn8_pumps = [357.45, 266.5, 220.25] %}
+{% set fanout8 = 55 %}
+{% set conn12_cu = [148.5, 190.5, 28.3] %}
+{% set conn12_pumps = [436.7, 266.5, 220.25] %}
+{% set fanout12 = 80 %}
 {% macro xyz(p, dx=0, dy=0, dz=0) %}{{ (p[0] + dx) | round(2) }},{{ (p[1] + dy) | round(2) }},{{ (p[2] + dz) | round(2) }}{% endmacro %}
 {% set sketch_sizes = [3, 6, 13, 45, 46, 59, 60, 73, 74, 79, 80] %}
 
@@ -308,6 +316,38 @@ parts:
       {% endfor %}
     ports:
       wall: [[0, 0, 0], [0, 0, 1], 0]
+  {% endfor %}
+  {% for pins, width, tail in [[12, 57, 80], [8, 41.5, 55]] %}
+  panel-plug-{{ pins }}:
+    # TODO: add a purchase definition (SP-PC{{ pins }})
+    desc: {{ pins }}-pin cable plug of the panel connector (approximation, see script)
+    type: cadquery
+    path: parts/panel-terminal-plug.py
+    manufacturable: false
+    parameters:
+      pins:
+        type: int
+        default: {{ pins }}
+      window_width:
+        type: float
+        default: {{ width }}
+    ports:
+      socket: [[0, 0, 0], [-0.71, -0.71, 0], 180]
+  cable-fanout-{{ pins }}:
+    # TODO: add a purchase definition (SP-CAB)
+    desc: Wires of the {{ pins }}-pin cable between its plug and wrap (approximation, see script)
+    type: cadquery
+    path: parts/cable-fanout.py
+    manufacturable: false
+    parameters:
+      pins:
+        type: int
+        default: {{ pins }}
+      tail:
+        type: float
+        default: {{ tail }}
+    ports:
+      socket: [[0, 0, 0], [-0.71, -0.71, 0], 180]
   {% endfor %}
   usb-panel-socket:
     # TODO: add a purchase definition (CU-USB)
@@ -692,11 +732,21 @@ parts:
     ["thermistor-cable", "RU-TMP", 3.5, 0, "", "",
       xyz(probe_top) ~ "; " ~ xyz(probe_top, dz=58) ~ "; 398,143.5,187; 398,151,189.5; 391,161,189.5; 362,163,188.5; 325,163,180; 302,163,173; 293,163,155; 292,163,50; 291,164,22; 287,165.5,8; 279,168,3; 268,171.5,2.1; 240,181,2.1; 195,198,2.1; 150,232,2.1; 118,252,2.1; 100,256,5; 90,252,13; 86.5,244,19.5; "
       ~ xyz(usb_lower, dy=dongle_length + 7.9) ~ "; " ~ xyz(usb_lower, dy=dongle_length)],
+    ["cable-8pin-wrap", "SP-SWW", 12, 0, "", "",
+      xyz(conn8_cu, dy=fanout8, dz=-2.2) ~ "; " ~ xyz(conn8_cu, dy=fanout8 + 10, dz=-2.2)
+      ~ "; 31.3,268,24.6; 31.3,280.5,16.1; 31.5,293,7.6; 33,305.5,6; 45,318,6; 100,342,6; 200,392,6; 290,409,6; 330,406,6; 348,394,8; 355,375,15; 357.45,362,30; 357.45,353,48; 357.45,351.5,190; 357.45,348.8,208.05; 357.45,341.5,215.4; "
+      ~ xyz(conn8_pumps, dy=fanout8 + 10, dz=-2.2) ~ "; " ~ xyz(conn8_pumps, dy=fanout8, dz=-2.2)],
+    ["cable-12pin-wrap", "SP-SWW", 13, 0, "", "",
+      xyz(conn12_cu, dy=fanout12, dz=-2.2) ~ "; " ~ xyz(conn12_cu, dy=fanout12 + 10, dz=-2.2)
+      ~ "; 148.5,303,24.6; 148.5,315.5,16.1; 148.7,328,7.6; 151,344,6.5; 162,354,6.5; 192,355,6.5; 230,325,6.5; 290,320,6.5; 335,340,6.5; 380,357,6.5; 415,368,7; 431,377,15; 436.7,379,35; 436.7,377,48; 436.7,376.5,190; 436.7,373.8,208.05; 436.7,366.5,215.4; "
+      ~ xyz(conn12_pumps, dy=fanout12 + 10, dz=-2.2) ~ "; " ~ xyz(conn12_pumps, dy=fanout12, dz=-2.2)],
   ] %}
+  {% set cable_desc = {'thermistor-cable': 'Thermistor cable', 'cable-8pin-wrap': '8-pin MicroLab cable in its wire wrap', 'cable-12pin-wrap': '12-pin MicroLab cable in its wire wrap'} %}
+  {% set cable_ends = {'cable-8pin-wrap': [conn8_cu, conn8_pumps], 'cable-12pin-wrap': [conn12_cu, conn12_pumps]} %}
   {% for name, part_id, od, inner, start_fit, end_fit, points in tubes %}
   {{ name }}:
     # TODO: add a purchase definition ({{ part_id }})
-    desc: {{ 'Thermistor cable' if inner == 0 else 'Silicone tube ' ~ name[5:] }} (approximation, see script)
+    desc: {{ cable_desc.get(name, 'Silicone tube ' ~ name[5:]) }} (approximation, see script)
     type: cadquery
     path: parts/silicone-tube.py
     manufacturable: false
@@ -721,6 +771,11 @@ parts:
     ports:
       probe: [[{{ xyz(probe_top) }}], [0, 0, 1], 0]
       dongle: [[{{ xyz(usb_lower) }}], [0, 0, 1], 0]
+    {% elif name in cable_ends %}
+    # Plugs on the sockets' faces.
+    ports:
+      plug-cu: [[{{ xyz(cable_ends[name][0]) }}], [0, 0, 1], 0]
+      plug-pumps: [[{{ xyz(cable_ends[name][1]) }}], [0, 0, 1], 0]
     {% endif %}
   {% endfor %}
   syringe:
@@ -764,6 +819,12 @@ assemblies:
     implements:
       "usb-a-plug":
         plug: [[{{ xyz(usb_lower) }}], [-0.71, -0.71, 0], 180]
+  {% for pins in [8, 12] %}
+  cable-{{ pins }}pin:
+    desc: {{ pins }}-pin MicroLab cable with its plugs, in the microlab frame
+    type: assy
+    path: cable-{{ pins }}pin.assy
+  {% endfor %}
   control-unit:
     type: assy
     path: control-unit.assy

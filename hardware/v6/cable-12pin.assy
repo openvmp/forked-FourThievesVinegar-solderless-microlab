@@ -1,0 +1,17 @@
+links:
+  - part: cable-12pin-wrap
+    name: cable
+{% for end in ['cu', 'pumps'] %}
+  - part: panel-plug-12
+    name: plug-{{ end }}
+    connectPorts:
+      with: socket
+      name: cable
+      to: plug-{{ end }}
+  - part: cable-fanout-12
+    name: fanout-{{ end }}
+    connectPorts:
+      with: socket
+      name: cable
+      to: plug-{{ end }}
+{% endfor %}
