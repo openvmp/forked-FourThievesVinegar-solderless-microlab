@@ -71,8 +71,11 @@ def read_routes():
         if part.get("path") != script:
             continue
         values = {key: spec["default"] for key, spec in part["parameters"].items()}
+        # A wire pair is checked as one round cable as wide as the pair (its
+        # wider spread at the start is left out).
+        pair = float(values["wire_pitch"]) if int(values.get("wires", 1)) == 2 else 0.0
         routes[name] = dict(
-            tube_od=float(values["tube_od"]), tube_id=float(values["tube_id"]), points=str(values["points"]),
+            tube_od=float(values["tube_od"]) + pair, tube_id=float(values["tube_id"]), points=str(values["points"]),
             start_fit=str(values["start_fit"]), end_fit=str(values["end_fit"]),
         )
     return routes

@@ -35,6 +35,11 @@ docs:
 {% set conn12_cu = [148.5, 190.5, 28.3] %}
 {% set conn12_pumps = [436.7, 266.5, 220.25] %}
 {% set fanout12 = 80 %}
+{# Stir motor's lead: from its terminals' tips to the plug's back, which is
+   stir_plug behind the upper barrel jack's face. #}
+{% set motor_leads = [397.85, 121.65, 258.9] %}
+{% set stir_jack = [478.2, 193.5, 226.5] %}
+{% set stir_plug = 31.1 %}
 {% macro xyz(p, dx=0, dy=0, dz=0) %}{{ (p[0] + dx) | round(2) }},{{ (p[1] + dy) | round(2) }},{{ (p[2] + dz) | round(2) }}{% endmacro %}
 {% set sketch_sizes = [3, 6, 13, 45, 46, 59, 60, 73, 74, 79, 80] %}
 
@@ -333,6 +338,14 @@ parts:
         default: {{ width }}
     ports:
       socket: [[0, 0, 0], [-0.71, -0.71, 0], 180]
+  barrel-plug:
+    # TODO: add a purchase definition (comes with RU-SRM)
+    desc: Male 5.5 x 2.1 mm DC barrel plug (approximation, see script)
+    type: cadquery
+    path: parts/barrel-plug.py
+    manufacturable: false
+    ports:
+      jack: [[0, 0, 0], [-0.71, -0.71, 0], 180]
   cable-fanout-{{ pins }}:
     # TODO: add a purchase definition (SP-CAB)
     desc: Wires of the {{ pins }}-pin cable between its plug and wrap (approximation, see script)
@@ -740,8 +753,14 @@ parts:
       xyz(conn12_cu, dy=fanout12, dz=-2.2) ~ "; " ~ xyz(conn12_cu, dy=fanout12 + 10, dz=-2.2)
       ~ "; 148.5,303,24.6; 148.5,315.5,16.1; 148.7,328,7.6; 151,344,6.5; 162,354,6.5; 192,355,6.5; 230,325,6.5; 290,320,6.5; 335,340,6.5; 380,357,6.5; 415,368,7; 431,377,15; 436.7,379,35; 436.7,377,48; 436.7,376.5,190; 436.7,373.8,208.05; 436.7,366.5,215.4; "
       ~ xyz(conn12_pumps, dy=fanout12 + 10, dz=-2.2) ~ "; " ~ xyz(conn12_pumps, dy=fanout12, dz=-2.2)],
+    ["stir-motor-wire", "RU-SRM", 1.6, 0, "", "",
+      xyz(motor_leads) ~ "; " ~ xyz(motor_leads, dz=7.1)
+      ~ "; 400,124,272; 408,130,276; 420,137,277; 433,144,273; 446,150,264; 457,154,250; 465,156,234; 469,157,218; 474,157,206; 481,154,203; 486,150,210; 484.5,147,218.5; 480.5,147.5,224.5; "
+      ~ xyz(stir_jack, dy=-stir_plug - 8) ~ "; " ~ xyz(stir_jack, dy=-stir_plug)],
   ] %}
-  {% set cable_desc = {'thermistor-cable': 'Thermistor cable', 'cable-8pin-wrap': '8-pin MicroLab cable in its wire wrap', 'cable-12pin-wrap': '12-pin MicroLab cable in its wire wrap'} %}
+  {% set cable_desc = {'thermistor-cable': 'Thermistor cable', 'cable-8pin-wrap': '8-pin MicroLab cable in its wire wrap', 'cable-12pin-wrap': '12-pin MicroLab cable in its wire wrap', 'stir-motor-wire': 'Stir motor lead, a red and black pair'} %}
+  {# Wire pairs: pitch, spread at the start, length it closes over. #}
+  {% set pairs = {'stir-motor-wire': [1.65, 6.0, 13.0]} %}
   {% set cable_ends = {'cable-8pin-wrap': [conn8_cu, conn8_pumps], 'cable-12pin-wrap': [conn12_cu, conn12_pumps]} %}
   {% for name, part_id, od, inner, start_fit, end_fit, points in tubes %}
   {{ name }}:
@@ -766,11 +785,29 @@ parts:
       end_fit:
         type: string
         default: "{{ end_fit }}"
+      {% if name in pairs %}
+      wires:
+        type: int
+        default: 2
+      wire_pitch:
+        type: float
+        default: {{ pairs[name][0] }}
+      start_spread:
+        type: float
+        default: {{ pairs[name][1] }}
+      spread_length:
+        type: float
+        default: {{ pairs[name][2] }}
+      {% endif %}
     {% if name == 'thermistor-cable' %}
     # Probe at the route's start; dongle at the lower USB socket's window.
     ports:
       probe: [[{{ xyz(probe_top) }}], [0, 0, 1], 0]
       dongle: [[{{ xyz(usb_lower) }}], [0, 0, 1], 0]
+    {% elif name == 'stir-motor-wire' %}
+    # Plug on the upper barrel jack's face.
+    ports:
+      plug: [[{{ xyz(stir_jack) }}], [0, 0, 1], 0]
     {% elif name in cable_ends %}
     # Plugs on the sockets' faces.
     ports:
@@ -825,6 +862,10 @@ assemblies:
     type: assy
     path: cable-{{ pins }}pin.assy
   {% endfor %}
+  stir-motor-cable:
+    desc: Stir motor's lead and barrel plug, in the microlab frame
+    type: assy
+    path: stir-motor-cable.assy
   control-unit:
     type: assy
     path: control-unit.assy

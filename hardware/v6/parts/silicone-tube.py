@@ -14,6 +14,11 @@ frame, and has to be redrawn when a unit moves.
   keeps its area, as stretched silicone does; past it the bore tapers back
   over taper mm.
 - tube_id 0 gives a solid cable.
+- wires 2 gives a pair of round wires tube_od across, wire_pitch apart,
+  side by side along the route (a bonded red and black lead). They are laid
+  in a frame that does not twist, starting with the second wire toward
+  start_side. At the start they are start_spread apart (the motor's
+  terminals) and close to wire_pitch over spread_length.
 """
 
 import cadquery as cq
@@ -28,6 +33,11 @@ points = "0,0,0; 0,0,20; 30,0,60; 60,0,20; 60,0,0"
 start_fit = ""
 end_fit = ""
 taper = 3.0
+wires = 1
+wire_pitch = 0.0
+start_spread = 0.0
+spread_length = 10.0
+start_side = "1,0,0"
 
 route = [cq.Vector(*[float(v) for v in p.split(",")]) for p in points.split(";") if p.strip()]
 
@@ -87,17 +97,59 @@ def straight(end, other, fit):
     return pieces
 
 
+def reflect(v, axis):
+    return v - axis * (2 * axis.dot(v) / axis.dot(axis))
+
+
+def wire_pair(start_dir, end_dir, step=2.0):
+    """Two round wires along the route, in a rotation-minimising frame."""
+    edges = [cq.Edge.makeLine(route[0], route[1])]
+    if len(route) > 3:
+        edges.append(cq.Edge.makeSpline(route[1:-1], tangents=[start_dir, end_dir], scale=False))
+    points, tangents = [], []
+    for edge in edges:
+        n = max(2, int(round(edge.Length() / step)))
+        for i in range(n):
+            points.append(edge.positionAt(i / n))
+            tangents.append(edge.tangentAt(i / n))
+    points.append(route[-2])
+    tangents.append(end_dir)
+    side = cq.Vector(*[float(v) for v in start_side.split(",")])
+    side = (side - tangents[0] * side.dot(tangents[0])).normalized()
+    sides, length, spreads = [side], 0.0, []
+    for i in range(len(points)):
+        if i:
+            v1 = points[i] - points[i - 1]
+            length += v1.Length
+            r = reflect(sides[-1], v1)
+            t = reflect(tangents[i - 1], v1)
+            sides.append(reflect(r, tangents[i] - t).normalized())
+        k = min(length / spread_length, 1.0) if spread_length > 0 else 1.0
+        spreads.append(start_spread + (wire_pitch - start_spread) * (3 * k * k - 2 * k * k * k))
+    solids = []
+    for sign in (-0.5, 0.5):
+        offset = [p + s * (sign * w) for p, s, w in zip(points, sides, spreads)]
+        path = cq.Edge.makeSpline(offset, tangents=[tangents[0], end_dir], scale=False)
+        end = route[-1] + sides[-1] * (sign * wire_pitch)
+        wire = cq.Workplane("XY").add(sweep(path, tube_od, 0)).union(sweep(cq.Edge.makeLine(offset[-1], end), tube_od, 0))
+        solids.append(wire.val())
+    return cq.Compound.makeCompound(solids)
+
+
 start_dir = (route[1] - route[0]).normalized()
 end_dir = (route[-1] - route[-2]).normalized()
 
-pieces = straight(route[0], route[1], start_fit)
-pieces += straight(route[-1], route[-2], end_fit)
-if len(route) > 3:
-    spline = cq.Edge.makeSpline(route[1:-1], tangents=[start_dir, end_dir], scale=False)
-    pieces.append(sweep(spline, tube_od, tube_id))
+if wires == 2:
+    show_object(wire_pair(start_dir, end_dir))
+else:
+    pieces = straight(route[0], route[1], start_fit)
+    pieces += straight(route[-1], route[-2], end_fit)
+    if len(route) > 3:
+        spline = cq.Edge.makeSpline(route[1:-1], tangents=[start_dir, end_dir], scale=False)
+        pieces.append(sweep(spline, tube_od, tube_id))
 
-tube = cq.Workplane("XY")
-for piece in pieces:
-    tube = tube.union(piece)
+    tube = cq.Workplane("XY")
+    for piece in pieces:
+        tube = tube.union(piece)
 
-show_object(tube)
+    show_object(tube)
