@@ -7,8 +7,10 @@ Frame: origin on the jack's front face, on its axis; +Y points into the jack.
 
 Where the values come from:
 - Sleeve 5.5 mm across with a 2.1 mm bore: the plug's size.
-- Sleeve 9.5 mm long: the common length for this size (10 to 14 mm also
-  exist); the plug goes in until its grip meets the jack's face.
+- Sleeve 9.5 mm long: standard 5.5 x 2.1 plugs are 9.5 to 10 mm, long-shaft
+  ones 11, 12 or 14 mm. The photo reads about 12 mm, but at an angle, and
+  the assembled photo shows the plug seated in a standard panel jack; the
+  plug goes in until its grip meets the jack's face.
 - The rest keeps the proportions of docs/media/reactor-unit/
   reactor-stirring-assembly-parts.jpg, scaled to the sleeve: grip 11 mm
   across and 16.5 mm long with one ring groove, a strain relief of 6.5 mm
