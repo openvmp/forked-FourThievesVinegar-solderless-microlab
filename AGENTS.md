@@ -40,6 +40,8 @@ Check cheapest first, with `hardware/tools/check_overlaps.py` (needs a Python wi
 
 The scripts measure overlaps with a fuzzy value of 0.001 mm. Without it OCC returned an empty result for the stir rod mount's screws against the manifold core, where `pc qual test` finds 3.6 and 4.1 mm³. Where the fuzzy boolean comes out with a negative volume (faces that touch, such as the reactor core's outer jar on its lower flange), they use the plain one. If the scripts and `pc qual test` ever disagree, `pc qual test` is the reference.
 
+A boolean with a screw's thread is slow (80 s and more against a hole wall), and a swept cable's plain bounding box reaches 100 mm past it. So `check_overlaps.py` screens candidate pairs again with boxes that follow the surfaces, cuts a long part to the region where the two boxes meet, and measures a threaded part first through two stand-ins without thread faces: one just outside the crests, one just inside the roots. An overlap the inner stand-in decides is reported as "at least" its volume; `pc qual test` gives the exact one. A crest grazing a wall (the stir rod mount's 3.0 mm holes) still takes the exact boolean, about 20 s.
+
 The STEP export loses instance names. Parts are listed by tree path (e.g. `1/3/16`), in the order of the `.assy` links. Use `--list` to identify them.
 
 ## Tubes
