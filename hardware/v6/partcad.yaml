@@ -39,7 +39,7 @@ docs:
    stir_plug behind the upper barrel jack's face. #}
 {% set motor_leads = [397.85, 121.65, 258.9] %}
 {% set stir_jack = [478.2, 193.5, 226.5] %}
-{% set stir_plug = 31.1 %}
+{% set stir_plug = 23.1 %}
 {% macro xyz(p, dx=0, dy=0, dz=0) %}{{ (p[0] + dx) | round(2) }},{{ (p[1] + dy) | round(2) }},{{ (p[2] + dz) | round(2) }}{% endmacro %}
 {% set sketch_sizes = [3, 6, 13, 45, 46, 59, 60, 73, 74, 79, 80] %}
 
@@ -755,8 +755,8 @@ parts:
       ~ xyz(conn12_pumps, dy=fanout12 + 10, dz=-2.2) ~ "; " ~ xyz(conn12_pumps, dy=fanout12, dz=-2.2)],
     ["stir-motor-wire", "RU-SRM", 1.6, 0, "", "",
       xyz(motor_leads) ~ "; " ~ xyz(motor_leads, dz=7.1)
-      ~ "; 400,124,272; 408,130,276; 420,137,277; 433,144,273; 446,150,264; 457,154,250; 465,156,234; 469,157,218; 474,157,206; 481,154,203; 486,150,210; 484.5,147,218.5; 480.5,147.5,224.5; "
-      ~ xyz(stir_jack, dy=-stir_plug - 8) ~ "; " ~ xyz(stir_jack, dy=-stir_plug)],
+      ~ "; 402,126,276; 412,134,286; 426,142,291; 442,150,289; 456,153,283; 466,154.5,271; 473,155.5,258; 477,156.5,246; 478.2,158,236; 478.2,161,230; "
+      ~ xyz(stir_jack, dy=-stir_plug - 4) ~ "; " ~ xyz(stir_jack, dy=-stir_plug)],
   ] %}
   {% set cable_desc = {'thermistor-cable': 'Thermistor cable', 'cable-8pin-wrap': '8-pin MicroLab cable in its wire wrap', 'cable-12pin-wrap': '12-pin MicroLab cable in its wire wrap', 'stir-motor-wire': 'Stir motor lead, a red and black pair'} %}
   {# Wire pairs: pitch, spread at the start, length it closes over. #}
