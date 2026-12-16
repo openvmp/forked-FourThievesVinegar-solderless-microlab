@@ -29,6 +29,9 @@ links:
   - assembly: cable-12pin
     name: cable-12pin
 
+  - assembly: stir-motor-cable
+    name: stir-motor-cable
+
   - assembly: thermistor
     name: thermistor
     connect:

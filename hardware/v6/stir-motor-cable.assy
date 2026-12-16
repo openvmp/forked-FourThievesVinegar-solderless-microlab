@@ -1,0 +1,9 @@
+links:
+  - part: stir-motor-wire
+    name: wire
+  - part: barrel-plug
+    name: plug
+    connectPorts:
+      with: jack
+      name: wire
+      to: plug
