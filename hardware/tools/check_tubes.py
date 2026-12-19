@@ -7,7 +7,8 @@ Edit them there and run this again. Needs a Python with CadQuery, jinja2 and
 PyYAML.
 
     python hardware/tools/check_tubes.py
-        Length, tightest bend and tube-to-tube gaps. Takes seconds.
+        Length, tightest bend and tube-to-tube gaps. Takes seconds: pairs whose
+        sample boxes are 10 mm apart are skipped, the rest compared in numpy.
 
     python hardware/tools/check_tubes.py --step microlab.step --cache <dir>
         Also builds each tube with parts/silicone-tube.py and measures its
@@ -35,6 +36,7 @@ from pathlib import Path
 
 import cadquery as cq
 import jinja2
+import numpy as np
 import yaml
 from cadquery import cqgi
 from OCP.BRep import BRep_Builder
@@ -51,6 +53,7 @@ import check_overlaps  # noqa: E402
 V6 = Path(__file__).resolve().parents[1] / "v6"
 SCRIPT = V6 / "parts" / "silicone-tube.py"
 MIN_VOLUME = check_overlaps.DEFAULT_MIN_VOLUME
+GAP_LIMIT = 10.0  # report tube-to-tube gaps under this
 
 
 def read_routes():
@@ -109,6 +112,19 @@ def tightest_bend(spline):
         if k > 1e-9 and 1 / k < worst[0]:
             worst = (1 / k, props.Value())
     return worst
+
+
+def nearest(a, b):
+    """(distance, point of a) of the closest pair of points in two arrays."""
+    d = ((a[:, None, :] - b[None, :, :]) ** 2).sum(axis=2).min(axis=1)
+    i = int(d.argmin())
+    return float(d[i]) ** 0.5, a[i]
+
+
+def box_gap(a, b):
+    """The distance between the bounding boxes of two point arrays."""
+    apart = np.maximum(0.0, np.maximum(a.min(axis=0) - b.max(axis=0), b.min(axis=0) - a.max(axis=0)))
+    return float(np.sqrt((apart ** 2).sum()))
 
 
 def outer_radius(params):
@@ -170,15 +186,19 @@ def main():
                 print("   KINK: bend radius under the tube's diameter")
                 status = 1
 
-    print("tube-to-tube gaps under 10 mm:")
+    print("tube-to-tube gaps under %.0f mm:" % GAP_LIMIT)
+    arrays = {name: np.array([(p.x, p.y, p.z) for p in pts]) for name, pts in lines.items()}
     for a, b in itertools.combinations(routes, 2):
         if a not in chosen and b not in chosen:
             continue
-        distance, _, p = min(((p - q).Length, i, p) for i, p in enumerate(lines[a]) for q in lines[b])
-        gap = distance - outer_radius(routes[a]) - outer_radius(routes[b])
-        if gap < 10:
+        radii = outer_radius(routes[a]) + outer_radius(routes[b])
+        if box_gap(arrays[a], arrays[b]) - radii >= GAP_LIMIT:
+            continue
+        distance, p = nearest(arrays[a], arrays[b])
+        gap = distance - radii
+        if gap < GAP_LIMIT:
             print("   %-20s x %-20s %5.1f mm near (%.0f, %.0f, %.0f)%s"
-                  % (a, b, gap, p.x, p.y, p.z, "  CLASH" if gap < 0.1 else ""))
+                  % (a, b, gap, p[0], p[1], p[2], "  CLASH" if gap < 0.1 else ""))
             if gap < 0.1:
                 status = 1
 
