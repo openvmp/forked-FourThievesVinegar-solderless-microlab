@@ -36,6 +36,14 @@ links:
       name: {{ pump }}
       to: syringe
 
+  # Not in the 4TV instructions: joins the pump's tube to the reagent tube.
+  - part: barbed-reducer
+    name: {{ pump }}-reducer
+    connectPorts:
+      with: stub
+      name: {{ pump }}
+      to: outlet
+
   # TODO: add nuts here (now - only screws)
   {% for corner in ['lower-left-front', 'upper-left-front', 'upper-right-front', 'lower-right-front'] %}
   - part: //pub/std/metric/cqwarehouse:fastener/raisedcountersunkovalhead-iso7047
