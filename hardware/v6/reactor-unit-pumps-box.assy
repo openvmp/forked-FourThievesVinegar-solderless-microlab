@@ -17,6 +17,13 @@ links:
       to: nut
 {% endfor %}
   
+  - part: coat-hanger
+    name: hanger
+    connectPorts:
+      with: box
+      name: box
+      to: hanger
+
   # Attaching peristaltic pumps to box
   {% set fill_ml = {'pump-x': 0.0, 'pump-y': 10.0, 'pump-z': 10.0} %}
   {% for pump in ['pump-x', 'pump-y', 'pump-z'] %}
