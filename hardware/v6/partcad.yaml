@@ -414,6 +414,7 @@ parts:
       # Barrel jack holes in the front wall; the upper one is the stir motor's.
       stir-jack: [[174, 4, 94], [0.71, -0.71, 0], 180]
       accessory-jack: [[174, 4, 34], [0.71, -0.71, 0], 180]
+      hanger: [[0, 0, 0], [0, 0, 1], 0]
   pumps-box-lid:
     desc: Lid for pumps box
     type: step
@@ -439,8 +440,8 @@ parts:
     fileFrom: url
     fileUrl: {{ url }}/pumps-box/peristaltic-pump.step
     ports:
-      # 5 mm into the upper tube stub, pointing out along it.
-      syringe: [[-56.4, -1.5, -22.9], [0, 1, 0], -128.1]
+      # 6 mm into the upper tube stub, pointing out along it.
+      syringe: [[-55.6, -1.5, -22.2], [0, 1, 0], -128.1]
       # Lower tube stub's end face, pointing out along it.
       outlet: [[61.1, -1.5, -26.0], [0, 1, 0], 128.0]
     implements:        
@@ -818,6 +819,14 @@ parts:
       plug-pumps: [[{{ xyz(cable_ends[name][1]) }}], [0, 0, 1], 0]
     {% endif %}
   {% endfor %}
+  coat-hanger:
+    # TODO: add a purchase definition (RU-SUP)
+    desc: Wire coat hanger bent to support the syringes (approximation, see script)
+    type: cadquery
+    path: parts/coat-hanger.py
+    manufacturable: false
+    ports:
+      box: [[0, 0, 0], [-0.71, -0.71, 0], 180]
   barbed-reducer:
     # TODO: add a purchase definition (not in the 4TV parts list)
     desc: Barbed reducer, pump tube to reagent tube; not in the 4TV instructions (see script)
