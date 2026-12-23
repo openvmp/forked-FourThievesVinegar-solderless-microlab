@@ -415,6 +415,9 @@ parts:
       stir-jack: [[174, 4, 94], [0.71, -0.71, 0], 180]
       accessory-jack: [[174, 4, 34], [0.71, -0.71, 0], 180]
       hanger: [[0, 0, 0], [0, 0, 1], 0]
+      # On the circulation pumps' axes, level with the front wall's tie holes.
+      heat-pump-tie: [[44, 19, 64], [0, 0, 1], 0]
+      cool-pump-tie: [[144, 19, 64], [0, 0, 1], 0]
   pumps-box-lid:
     desc: Lid for pumps box
     type: step
@@ -455,14 +458,16 @@ parts:
         lower-left-front: [[-26.75, 15.5, -18.75], [1, 0, 0], -90]
         lower-right-front: [[27.25, 15.5, -18.75], [1, 0, 0], -90]
   circulation-pump:
-    desc: Circulation pump (https://www.amazon.com/dp/B09XH1GYYQ)
-    type: step
-    fileFrom: url
-    fileUrl: {{ url }}/pumps-box/circulation-pump.step
+    # TODO: add a purchase definition (TC-PMP)
+    # Rebuilt from the parts repo's circulation-pump.step, nozzles in line with the ears.
+    desc: Circulation pump, https://www.amazon.com/dp/B09XH1GYYQ (rebuilt from its STEP, see script)
+    type: cadquery
+    path: parts/circulation-pump.py
+    manufacturable: false
     implements:
       # TODO: describe proper mounting
       "//pub/std/metric/m:m24-shaft":
-        mount: [[0, 0, 52], [1, 0, 0], 0]
+        mount: [[0, 0, 62.1], [1, 0, 0], 0]
 
   # Reactor stand
   stand-part-h:
@@ -737,11 +742,11 @@ parts:
   {% set barb = "0,2.53; 2.1,2.53" %}
   {% set reducer = "0,2.75; 9.9,2.75" %}
   {% set tubes = [
-    ["tube-heat-pump-to-core", "TC-ST7", 7, 5, barb, "", "298.1,205.5,196.5; 280.2,205.5,196.5; 237.8,196.2,204; 256.9,140.8,216; 325,118,228; 368,102,224; 385,99,200; 385,99,180; 385,99,155; 382,93.7,141; 379,88.4,126; 379,88.4,75"],
-    ["tube-heat-pump-to-coil", "TC-ST7", 7, 5, barb, copper, "298.1,215,196.5; 280.2,215,196.5; 260.5,217,212; 251,222,240; 250,223.5,261; 250,227.3,270.2; 250,236.5,274; 249.5,245.7,270.2; 249,249.5,261; 249,250,247; 249,250,194"],
+    ["tube-heat-pump-to-core", "TC-ST7", 7, 5, barb, "", "308.2,215,206; 290,215,206; 248,196,206; 256.9,140.8,216; 325,118,228; 368,102,224; 385,99,200; 385,99,180; 385,99,155; 382,93.7,141; 379,88.4,126; 379,88.4,75"],
+    ["tube-heat-pump-to-coil", "TC-ST7", 7, 5, barb, copper, "308.2,215,196.5; 290,215,196.5; 272,219,198; 257,221,212; 251,223,233.5; 250,223.5,254.5; 250,227.3,263.7; 250,236.5,267.5; 249.5,245.7,263.7; 249,249.5,254.5; 249,250,240.5; 249,250,194"],
     ["tube-heat-coil-to-core", "TC-ST7", 7, 5, copper, "", "201,250,194; 201,250,222; 222,228,294; 275,170,283; 335,140,240; 372,142,222; 385,145,200; 385,145,135"],
-    ["tube-cool-pump-to-core", "TC-ST7", 7, 5, barb, "", "498.3,205.5,196.5; 516.2,205.5,196.5; 558.4,196.4,204; 539.1,140.8,216; 471,118,228; 428,102,224; 411,99,200; 411,99,180; 411,99,155; 414,93.7,141; 417,88.4,126; 417,88.4,75"],
-    ["tube-cool-pump-to-coil", "TC-ST7", 7, 5, barb, copper, "498.3,215,196.5; 516.2,215,196.5; 536.1,217,212; 545,222,240; 546,223.5,261; 546,227.3,270.2; 546,236.5,274; 546.5,245.7,270.2; 547,249.5,261; 547,250,247; 547,250,194"],
+    ["tube-cool-pump-to-core", "TC-ST7", 7, 5, barb, "", "488.2,215,206; 506.4,215,206; 548,196,206; 539.1,140.8,216; 471,118,228; 428,102,224; 411,99,200; 411,99,180; 411,99,155; 414,93.7,141; 417,88.4,126; 417,88.4,75"],
+    ["tube-cool-pump-to-coil", "TC-ST7", 7, 5, barb, copper, "488.2,215,196.5; 506.4,215,196.5; 524,219,198; 539,221,212; 545,223,233.5; 546,223.5,254.5; 546,227.3,263.7; 546,236.5,267.5; 546.5,245.7,263.7; 547,249.5,254.5; 547,250,240.5; 547,250,194"],
     ["tube-cool-coil-to-core", "TC-ST7", 7, 5, copper, "", "595,250,194; 595,250,222; 574,228,294; 521,170,283; 461,140,240; 424,142,222; 411,145,200; 411,145,135"],
     ["tube-reagent-pump-x", "SP-STB", 8, 5, reducer, "", "308.2,173,222; 299.9,173,211.4; 293,169,200; 300,154,189; 330,138,196; 352,130,212; 371,121.5,220; 385,114.5,204; 385,114.5,112"],
     ["tube-reagent-pump-y", "SP-STB", 8, 5, reducer, "", "370.7,173,222; 362.4,173,211.4; 359.9,172.9,205.3; 361.1,172.8,198.7; 365.5,172.6,193.8; 371.9,172.4,192.0; 386,172,197; 394.5,168.5,201; 398,158.1,205; 398,148.1,205; 398,138.9,201.2; 398,135.1,192; 398,135.1,124"],
@@ -827,6 +832,14 @@ parts:
     manufacturable: false
     ports:
       box: [[0, 0, 0], [-0.71, -0.71, 0], 180]
+  pump-zip-tie:
+    # TODO: add a purchase definition (not in the 4TV parts list)
+    desc: Zip tie holding a circulation pump, as in the docs' photos (approximation, see script)
+    type: cadquery
+    path: parts/pump-zip-tie.py
+    manufacturable: false
+    ports:
+      pump: [[0, 0, 0], [-0.71, -0.71, 0], 180]
   barbed-reducer:
     # TODO: add a purchase definition (not in the 4TV parts list)
     desc: Barbed reducer, pump tube to reagent tube; not in the 4TV instructions (see script)

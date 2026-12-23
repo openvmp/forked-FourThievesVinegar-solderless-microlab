@@ -225,6 +225,7 @@ def main():
             status = 1
             continue
         tube = result.results[0].shape.val().wrapped
+        tube_box = check_overlaps.bounding_box(tube)
         margin = outer_radius(params) + 1.0
         near = [
             key for key, b in boxes.items()
@@ -234,7 +235,7 @@ def main():
         print("%s: %d parts near its path" % (name, len(near)), flush=True)
         for key in near:
             started = time.time()
-            volume = check_overlaps.overlap_volume(tube, parts[key])
+            volume, _ = check_overlaps.overlap_volume(tube, parts[key], tube_box, boxes[key])
             bad = volume < 0 or volume > MIN_VOLUME
             print("   %-10s %s %8.2f mm^3 (%.0f s)" % (key, "OVERLAP" if bad else "ok", volume, time.time() - started), flush=True)
             status = status or int(bad)
