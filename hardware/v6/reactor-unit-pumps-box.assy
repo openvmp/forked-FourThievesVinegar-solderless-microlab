@@ -64,7 +64,6 @@ links:
   {% endfor %}
 
   # Attaching circulation pumps to box
-  # TODO: "elaborate" on proper mounting
   - part: circulation-pump
     name: cool-pump
     connect:
@@ -78,7 +77,7 @@ links:
     connect:
       toInstance: heat-pump-opening
       withParams:
-        turnZ: 90
+        turnZ: 270
       name: box
 
   # TODO: the lid should be a separate assembly
@@ -126,4 +125,14 @@ links:
     connect:
       toInstance: {{ corner }}-back
       name: lid
+  {% endfor %}
+
+  # Attaching circulation pumps' zip ties
+  {% for unit in ['heat', 'cool'] %}
+  - part: pump-zip-tie
+    name: {{ unit }}-pump-tie
+    connectPorts:
+      with: pump
+      name: box
+      to: {{ unit }}-pump-tie
   {% endfor %}
